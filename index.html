@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4b2a83">
+<title>دفتر المبالغ الشهرية</title>
+<style>
+:root{--purple:#4b2a83;--purple2:#7046b5;--yellow:#ffd84d;--ink:#29213a;--muted:#817991;--bg:#f7f4fc;--line:#e9e1f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#38205f,#7046b5);color:#fff;padding:30px 5%;border-bottom:6px solid var(--yellow)}
+.head{width:min(1100px,100%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:48px;height:48px;border-radius:15px;background:var(--yellow);color:var(--purple);display:grid;place-items:center;font-size:25px;font-weight:bold}
+header h1{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
+header p{margin:0;color:#e7ddf7;font-size:14px}
+.year{background:#ffffff20;border:1px solid #ffffff50;border-radius:12px;padding:10px 13px;white-space:nowrap}
+main{width:min(1100px,94%);margin:25px auto 40px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat,.table-box{background:#fff;padding:19px;border-radius:17px;border:1px solid var(--line);box-shadow:0 7px 25px #38205f0b}
+.stat{border-top:4px solid var(--yellow)}
+.stat span{color:var(--muted);font-size:13px}
+.stat strong{display:block;font-size:clamp(20px,3vw,27px);margin-top:9px;color:var(--purple);overflow-wrap:anywhere}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h2{font-size:20px;margin:0 0 15px;color:var(--purple)}
+.note{font-size:12px;color:var(--muted);margin:-7px 0 15px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{background:var(--purple);color:#fff;padding:14px;text-align:right}
+th:nth-child(2){color:var(--yellow)}
+td{padding:10px;border-bottom:1px solid #f0ebf5;background:#fff;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even) td{background:#fcfaff}
+.month{font-weight:bold;color:var(--purple);white-space:nowrap}
+input,textarea{width:100%;border:1px solid #e2d9ed;border-radius:9px;padding:11px;font:inherit;color:var(--ink);background:#fff;outline:none}
+input:focus,textarea:focus{border-color:var(--purple2);box-shadow:0 0 0 3px #7046b51a}
+textarea{resize:vertical;min-height:43px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;padding:12px 17px;border-radius:10px;cursor:pointer;font:inherit;font-weight:bold;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(.98)}
+.save{background:var(--purple);color:#fff}
+.pdf{background:var(--yellow);color:#38205f}
+.csv{background:#eee7f8;color:var(--purple)}
+.clear{background:#fff0f1;color:#b43e52}
+.status{font-size:12px;color:var(--muted);margin-top:12px;min-height:18px}
+footer{text-align:center;color:#8b8298;padding:22px;font-size:12px}
+@media(max-width:650px){header{padding:23px 5%}.head{align-items:flex-start}.year{font-size:12px;padding:8px}.stats{gap:8px}.stat{padding:13px}.stat span{font-size:11px}.table-box{padding:13px}button{flex:1;padding:12px 9px;font-size:13px}}
+@media print{
+ @page{size:A4 landscape;margin:12mm}
+ body{background:#fff;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header{padding:15px 20px;border-bottom:4px solid var(--yellow)}
+ main{width:100%;margin:15px 0}
+ .stats{gap:8px;margin-bottom:12px}
+ .stat,.table-box{box-shadow:none;break-inside:avoid}
+ .table-box{padding:12px}
+ .actions,.note,.status,footer{display:none!important}
+ table{min-width:0}
+ th,td{padding:8px;font-size:11px}
+ input,textarea{border:0;padding:3px;background:transparent;color:#222;resize:none;min-height:0;overflow:visible}
+ textarea{height:auto}
+ .year{color:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="head">
+  <div class="brand">
+   <div class="logo">ج</div>
+   <div><h1>دفتر المبالغ الشهرية</h1><p>سجّل مبالغك وتفاصيلك ونظّم حساباتك طوال السنة.</p></div>
+  </div>
+  <div class="year">📅 سنة <span id="year"></span></div>
+ </div>
+</header>
+<main>
+ <section class="stats">
+  <div class="stat"><span>إجمالي المبالغ</span><strong id="total">0 ج.م</strong></div>
+  <div class="stat"><span>الأشهر المسجلة</span><strong id="count">0 / 12</strong></div>
+  <div class="stat"><span>متوسط المبلغ للشهر</span><strong id="average">0 ج.م</strong></div>
+ </section>
+ <section class="table-box">
+  <div class="section-head"><h2>📒 سجل الأشهر</h2></div>
+  <p class="note">اكتب المبلغ والتفاصيل أمام كل شهر. يتم الحفظ تلقائيًا على هذا الجهاز والمتصفح.</p>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>الشهر</th><th>المبلغ (جنيه)</th><th>التفاصيل</th></tr></thead>
+    <tbody id="months"></tbody>
+   </table>
+  </div>
+  <div class="actions">
+   <button class="save" id="saveBtn">حفظ البيانات</button>
+   <button class="pdf" id="pdfBtn">⬇ تصدير PDF / طباعة</button>
+   <button class="csv" id="csvBtn">تصدير Excel (CSV)</button>
+   <button class="clear" id="clearBtn">مسح البيانات</button>
+  </div>
+  <div class="status" id="status" aria-live="polite">جاهز — سيتم حفظ التعديلات تلقائيًا.</div>
+ </section>
+</main>
+<footer>دفتر المبالغ الشهرية · بنفسجي وأصفر ✦</footer>
+<script>
+const names=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const key="monthlyBook_v2";
+let data;
+try{data=JSON.parse(localStorage.getItem(key))}catch(e){data=null}
+if(!Array.isArray(data)||data.length!==12)data=names.map(()=>({amount:"",details:""}));
+const tbody=document.getElementById("months");
+const money=n=>Number(n||0).toLocaleString("ar-EG",{maximumFractionDigits:2});
+function persist(show=false){
+ try{localStorage.setItem(key,JSON.stringify(data));if(show)status("تم حفظ البيانات بنجاح ✓")}
+ catch(e){status("تعذر الحفظ على هذا المتصفح.")}
+}
+function status(s){document.getElementById("status").textContent=s}
+function update(){
+ const total=data.reduce((s,x)=>s+Math.max(0,Number(x.amount)||0),0);
+ const count=data.filter(x=>String(x.amount).trim()!==""||String(x.details).trim()!=="").length;
+ document.getElementById("total").textContent=money(total)+" ج.م";
+ document.getElementById("count").textContent=count+" / 12";
+ document.getElementById("average").textContent=money(total/12)+" ج.م";
+}
+names.forEach((name,i)=>{
+ const tr=document.createElement("tr");
+ const month=document.createElement("td");month.className="month";month.textContent=name;
+ const amountCell=document.createElement("td");
+ const amount=document.createElement("input");amount.type="number";amount.min="0";amount.step="0.01";amount.inputMode="decimal";amount.placeholder="المبلغ";amount.value=data[i].amount??"";
+ amount.setAttribute("aria-label","مبلغ شهر "+name);
+ amount.addEventListener("input",()=>{data[i].amount=amount.value;update();persist()});
+ amountCell.appendChild(amount);
+ const detailCell=document.createElement("td");
+ const details=document.createElement("textarea");details.placeholder="اكتب التفاصيل هنا...";details.value=data[i].details??"";details.rows=1;
+ details.setAttribute("aria-label","تفاصيل شهر "+name);
+ details.addEventListener("input",()=>{data[i].details=details.value;persist()});
+ detailCell.appendChild(details);
+ tr.append(month,amountCell,detailCell);tbody.appendChild(tr);
+});
+document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("saveBtn").addEventListener("click",()=>persist(true));
+document.getElementById("pdfBtn").addEventListener("click",()=>{
+ persist();
+ status("اختر «حفظ كملف PDF» من خيارات الطباعة.");
+ window.print();
+});
+document.getElementById("csvBtn").addEventListener("click",()=>{
+ const rows=[["الشهر","المبلغ بالجنيه","التفاصيل"],...names.map((n,i)=>[n,data[i].amount,data[i].details])];
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="دفتر-المبالغ-"+new Date().getFullYear()+".csv";a.click();URL.revokeObjectURL(url);
+ status("تم تجهيز ملف CSV.");
+});
+document.getElementById("clearBtn").addEventListener("click",()=>{
+ if(!confirm("هل تريد مسح جميع بيانات الأشهر؟ لا يمكن التراجع عن هذه الخطوة."))return;
+ data=names.map(()=>({amount:"",details:""}));persist();location.reload();
+});
+update();
+</script>
+</body>
+</html>
